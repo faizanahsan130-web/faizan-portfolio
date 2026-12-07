@@ -1,0 +1,589 @@
+{
+ "active": false,
+ "connections": {
+  "AI Agent \u2014 Classify Lead": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Parse Classification",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Flag for Review": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Has Email?",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Google Gemini Chat Model": {
+   "ai_languageModel": [
+    [
+     {
+      "index": 0,
+      "node": "AI Agent \u2014 Classify Lead",
+      "type": "ai_languageModel"
+     }
+    ]
+   ]
+  },
+  "Has Email?": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "HubSpot \u2014 Save Contact (Review)",
+      "type": "main"
+     }
+    ],
+    [
+     {
+      "index": 0,
+      "node": "Respond \u2014 Queued for Review",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "HubSpot \u2014 Create Deal": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Set \u2014 Result Summary",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "HubSpot \u2014 Save Contact": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "HubSpot \u2014 Create Deal",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "HubSpot \u2014 Save Contact (Review)": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Respond \u2014 Queued for Review",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Manual Trigger": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Normalize Lead",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Needs Human Review?": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Flag for Review",
+      "type": "main"
+     }
+    ],
+    [
+     {
+      "index": 0,
+      "node": "HubSpot \u2014 Save Contact",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Normalize Lead": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "AI Agent \u2014 Classify Lead",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Parse Classification": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Needs Human Review?",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Set \u2014 Result Summary": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Respond \u2014 Synced",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Webhook \u2014 Lead Intake": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Normalize Lead",
+      "type": "main"
+     }
+    ]
+   ]
+  }
+ },
+ "name": "Inbound Lead Qualification & CRM Sync",
+ "nodes": [
+  {
+   "id": "manual-trigger",
+   "name": "Manual Trigger",
+   "parameters": {},
+   "position": [
+    240,
+    300
+   ],
+   "type": "n8n-nodes-base.manualTrigger",
+   "typeVersion": 1
+  },
+  {
+   "id": "webhook-lead-intake",
+   "name": "Webhook \u2014 Lead Intake",
+   "parameters": {
+    "httpMethod": "POST",
+    "options": {},
+    "path": "lead-intake",
+    "responseMode": "responseNode"
+   },
+   "position": [
+    240,
+    480
+   ],
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2
+  },
+  {
+   "id": "normalize-lead",
+   "name": "Normalize Lead",
+   "parameters": {
+    "assignments": {
+     "assignments": [
+      {
+       "id": "a-source",
+       "name": "source",
+       "type": "string",
+       "value": "={{ $json.body ? (($json.body.source) || 'website') : 'manual test' }}"
+      },
+      {
+       "id": "a-name",
+       "name": "name",
+       "type": "string",
+       "value": "={{ ($json.body && $json.body.name) || $json.name || '' }}"
+      },
+      {
+       "id": "a-email",
+       "name": "email",
+       "type": "string",
+       "value": "={{ ($json.body && $json.body.email) || $json.email || '' }}"
+      },
+      {
+       "id": "a-phone",
+       "name": "phone",
+       "type": "string",
+       "value": "={{ ($json.body && $json.body.phone) || $json.phone || '' }}"
+      },
+      {
+       "id": "a-message",
+       "name": "message",
+       "type": "string",
+       "value": "={{ ($json.body && $json.body.message) || $json.message || '' }}"
+      }
+     ]
+    },
+    "duplicateItem": false,
+    "includeOtherFields": false,
+    "mode": "manual",
+    "options": {}
+   },
+   "position": [
+    480,
+    390
+   ],
+   "type": "n8n-nodes-base.set",
+   "typeVersion": 3.4
+  },
+  {
+   "id": "ai-agent-classify",
+   "name": "AI Agent \u2014 Classify Lead",
+   "parameters": {
+    "options": {
+     "systemMessage": "You are a lead-qualification assistant for a small business. Be strict: never guess an email or a category. When unsure, lower the confidence."
+    },
+    "promptType": "define",
+    "text": "=Classify this inbound lead and return STRICT JSON only (no markdown, no extra text): {\"category\": \"sales\" | \"service\" | \"irrelevant\", \"confidence\": 0-100, \"name\": string, \"email\": string, \"phone\": string, \"summary\": string (one line), \"suggested_reply\": string}. Rules: sales = wants to buy or book a service; service = an existing customer asking for help; irrelevant = spam, a job application, or unrelated. If the email is missing or the message is unclear, set confidence below 80. Never invent an email address. Lead data: {{ JSON.stringify($json) }}"
+   },
+   "position": [
+    720,
+    390
+   ],
+   "type": "@n8n/n8n-nodes-langchain.agent",
+   "typeVersion": 1.9
+  },
+  {
+   "id": "gemini-chat-model",
+   "name": "Google Gemini Chat Model",
+   "parameters": {
+    "modelName": "gemini-1.5-flash",
+    "options": {
+     "temperature": 0.2
+    }
+   },
+   "position": [
+    720,
+    580
+   ],
+   "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+   "typeVersion": 1
+  },
+  {
+   "id": "parse-classification",
+   "name": "Parse Classification",
+   "parameters": {
+    "jsCode": "const raw = $input.first().json.output || '';\nlet text = String(raw).replace(/```json|```/g, '').trim();\nlet data = null;\ntry { data = JSON.parse(text); } catch (e) {\n  const m = text.match(/\\{[\\s\\S]*\\}/);\n  try { data = m ? JSON.parse(m[0]) : null; } catch (e2) { data = null; }\n}\nif (!data || typeof data !== 'object') {\n  data = { category: 'unsure', confidence: 0, name: '', email: '', phone: '', summary: 'Could not parse AI output', suggested_reply: '' };\n}\ndata.confidence = Number(data.confidence) || 0;\nreturn [{ json: { ...$input.first().json, ...data } }];",
+    "mode": "runOnceForAllItems"
+   },
+   "position": [
+    960,
+    390
+   ],
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2
+  },
+  {
+   "id": "needs-human-review",
+   "name": "Needs Human Review?",
+   "parameters": {
+    "combinator": "or",
+    "conditions": [
+     {
+      "id": "c-low-confidence",
+      "leftValue": "={{ $json.confidence }}",
+      "operator": {
+       "operation": "lt",
+       "type": "number"
+      },
+      "rightValue": 80
+     },
+     {
+      "id": "c-irrelevant",
+      "leftValue": "={{ $json.category }}",
+      "operator": {
+       "operation": "equals",
+       "type": "string"
+      },
+      "rightValue": "irrelevant"
+     },
+     {
+      "id": "c-unsure",
+      "leftValue": "={{ $json.category }}",
+      "operator": {
+       "operation": "equals",
+       "type": "string"
+      },
+      "rightValue": "unsure"
+     }
+    ],
+    "options": {
+     "caseSensitive": true,
+     "leftValue": "",
+     "typeValidation": "loose"
+    }
+   },
+   "position": [
+    1200,
+    390
+   ],
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2
+  },
+  {
+   "id": "flag-for-review",
+   "name": "Flag for Review",
+   "parameters": {
+    "assignments": {
+     "assignments": [
+      {
+       "id": "a-status",
+       "name": "status",
+       "type": "string",
+       "value": "needs_review"
+      },
+      {
+       "id": "a-reason",
+       "name": "reviewReason",
+       "type": "string",
+       "value": "={{ 'confidence ' + $json.confidence + ', category ' + $json.category }}"
+      }
+     ]
+    },
+    "duplicateItem": false,
+    "includeOtherFields": true,
+    "mode": "manual",
+    "options": {}
+   },
+   "position": [
+    1440,
+    200
+   ],
+   "type": "n8n-nodes-base.set",
+   "typeVersion": 3.4
+  },
+  {
+   "id": "has-email",
+   "name": "Has Email?",
+   "parameters": {
+    "combinator": "and",
+    "conditions": [
+     {
+      "id": "c-has-email",
+      "leftValue": "={{ $json.email }}",
+      "operator": {
+       "operation": "notEquals",
+       "type": "string"
+      },
+      "rightValue": ""
+     }
+    ],
+    "options": {
+     "caseSensitive": true,
+     "leftValue": "",
+     "typeValidation": "loose"
+    }
+   },
+   "position": [
+    1660,
+    200
+   ],
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2
+  },
+  {
+   "id": "hubspot-save-contact-review",
+   "name": "HubSpot \u2014 Save Contact (Review)",
+   "parameters": {
+    "additionalFields": {
+     "firstname": "={{ $json.name.split(' ')[0] }}",
+     "lastname": "={{ $json.name.split(' ').slice(1).join(' ') }}",
+     "phone": "={{ $json.phone }}"
+    },
+    "email": "={{ $json.email }}",
+    "operation": "upsert",
+    "resource": "contact"
+   },
+   "position": [
+    1880,
+    200
+   ],
+   "type": "n8n-nodes-base.hubspot",
+   "typeVersion": 1
+  },
+  {
+   "id": "respond-queued",
+   "name": "Respond \u2014 Queued for Review",
+   "parameters": {
+    "options": {},
+    "respondWith": "text",
+    "responseBody": "Lead received and queued for human review.",
+    "responseCode": 200
+   },
+   "position": [
+    2100,
+    200
+   ],
+   "type": "n8n-nodes-base.respondToWebhook",
+   "typeVersion": 1.4
+  },
+  {
+   "id": "hubspot-save-contact",
+   "name": "HubSpot \u2014 Save Contact",
+   "parameters": {
+    "additionalFields": {
+     "firstname": "={{ $json.name.split(' ')[0] }}",
+     "lastname": "={{ $json.name.split(' ').slice(1).join(' ') }}",
+     "phone": "={{ $json.phone }}"
+    },
+    "email": "={{ $json.email }}",
+    "operation": "upsert",
+    "resource": "contact"
+   },
+   "position": [
+    1440,
+    580
+   ],
+   "type": "n8n-nodes-base.hubspot",
+   "typeVersion": 1
+  },
+  {
+   "id": "hubspot-create-deal",
+   "name": "HubSpot \u2014 Create Deal",
+   "parameters": {
+    "additionalFields": {},
+    "dealname": "={{ $json.summary || ('Lead: ' + $json.name) }}",
+    "dealstage": "qualifiedtobuy",
+    "operation": "create",
+    "pipeline": "default",
+    "resource": "deal"
+   },
+   "position": [
+    1660,
+    580
+   ],
+   "type": "n8n-nodes-base.hubspot",
+   "typeVersion": 1
+  },
+  {
+   "id": "set-result-summary",
+   "name": "Set \u2014 Result Summary",
+   "parameters": {
+    "assignments": {
+     "assignments": [
+      {
+       "id": "a-status",
+       "name": "status",
+       "type": "string",
+       "value": "synced"
+      },
+      {
+       "id": "a-contact",
+       "name": "contactId",
+       "type": "string",
+       "value": "={{ $('HubSpot \u2014 Save Contact').item.json.id }}"
+      },
+      {
+       "id": "a-deal",
+       "name": "dealId",
+       "type": "string",
+       "value": "={{ $('HubSpot \u2014 Create Deal').item.json.id }}"
+      }
+     ]
+    },
+    "duplicateItem": false,
+    "includeOtherFields": true,
+    "mode": "manual",
+    "options": {}
+   },
+   "position": [
+    1880,
+    580
+   ],
+   "type": "n8n-nodes-base.set",
+   "typeVersion": 3.4
+  },
+  {
+   "id": "respond-synced",
+   "name": "Respond \u2014 Synced",
+   "parameters": {
+    "options": {},
+    "respondWith": "text",
+    "responseBody": "Lead received, classified and synced to HubSpot.",
+    "responseCode": 200
+   },
+   "position": [
+    2100,
+    580
+   ],
+   "type": "n8n-nodes-base.respondToWebhook",
+   "typeVersion": 1.4
+  },
+  {
+   "id": "note-setup",
+   "name": "Note: Setup",
+   "parameters": {
+    "color": 4,
+    "content": "SETUP \u2014 1) Import this file in n8n (Workflows > Import from File). 2) Connect your HubSpot OAuth2 credential on both HubSpot nodes. 3) Connect your Google Gemini (PaLM) credential on the chat model node. 4) Activate the workflow and copy the Webhook URL into your website form / WhatsApp. 5) Test with Manual Trigger first (a sample lead is pinned).",
+    "height": 120,
+    "width": 640
+   },
+   "position": [
+    240,
+    120
+   ],
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1
+  },
+  {
+   "id": "note-review-rule",
+   "name": "Note: Review Rule",
+   "parameters": {
+    "color": 5,
+    "content": "REVIEW RULE \u2014 confidence below 80, or category irrelevant / unsure \u2192 human review first. Nothing unsure ever syncs as a qualified deal.",
+    "height": 80,
+    "width": 460
+   },
+   "position": [
+    1200,
+    120
+   ],
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1
+  },
+  {
+   "id": "note-deal-link",
+   "name": "Note: Deal Link",
+   "parameters": {
+    "color": 5,
+    "content": "DEAL LINK \u2014 after import, open 'HubSpot \u2014 Create Deal' and add an Association to the contact (Contact ID from 'HubSpot \u2014 Save Contact'), so the deal shows on the contact record.",
+    "height": 80,
+    "width": 420
+   },
+   "position": [
+    1660,
+    420
+   ],
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1
+  }
+ ],
+ "pinData": {
+  "Manual Trigger": [
+   {
+    "json": {
+     "email": "ayesha@example.com",
+     "message": "Hi, I run a dental clinic in Lahore and I need a website with online booking. What does it cost and how fast can it be ready?",
+     "name": "Ayesha Khan",
+     "phone": "+92 300 1234567",
+     "source": "website"
+    }
+   }
+  ]
+ },
+ "settings": {
+  "executionOrder": "v1"
+ }
+}
