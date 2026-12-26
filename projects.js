@@ -2,12 +2,12 @@
 (function () {
   var base = "https://github.com/faizanahsan130-web/";
   var projects = [
-    ["agents", "AgentShield", "Security layer for AI agents: prompt-injection defense, secret-leak detection, tool-call policy enforcement and audit logging.", "Python", "agentshield"],
-    ["agents", "AWS Bot Opus 5.6 Configuration", "Configuration package for the AWS Bot Opus 5.6 setup.", "Python \u00b7 AWS", "aws-bot-opus56-configuration"],
-    ["agents", "AI Council Advisors", "Multi-advisor AI system where specialist advisor agents review a question before a final recommendation.", "AI Agents", "ai-council-advisors"],
-    ["agents", "No Mistakes Checker", "AI quality-check workflow that reviews work for errors before delivery.", "AI Workflow", "no-mistakes-checker"],
-    ["agents", "AI Freelance Jobs Test", "Test project for AI-assisted freelance job workflows.", "AI Workflow", "ai-freelance-jobs-test"],
-    ["agents", "AI Voice Receptionist Booking", "AI voice receptionist that handles calls and books appointments.", "Voice AI \u00b7 Booking", "ai-voice-receptionist-booking"],
+    ["chatbot", "AgentShield", "Security layer for AI agents: prompt-injection defense, secret-leak detection, tool-call policy enforcement and audit logging.", "Python", "agentshield"],
+    ["chatbot", "AWS Bot Opus 5.6 Configuration", "Configuration package for the AWS Bot Opus 5.6 setup.", "Python \u00b7 AWS", "aws-bot-opus56-configuration"],
+    ["chatbot", "AI Council Advisors", "Multi-advisor AI system where specialist advisor agents review a question before a final recommendation.", "AI Agents", "ai-council-advisors"],
+    ["chatbot", "No Mistakes Checker", "AI quality-check workflow that reviews work for errors before delivery.", "AI Workflow", "no-mistakes-checker"],
+    ["chatbot", "AI Freelance Jobs Test", "Test project for AI-assisted freelance job workflows.", "AI Workflow", "ai-freelance-jobs-test"],
+    ["voice", "AI Voice Receptionist Booking", "AI voice receptionist that handles calls and books appointments.", "Voice AI \u00b7 Booking", "ai-voice-receptionist-booking"],
     ["automation", "Auto Transport Brokerage Automation", "Automation for auto-transport brokerage lead handling and follow-up.", "CRM Automation", "auto-transport-brokerage-automation"],
     ["automation", "HubSpot Lead Qualification", "n8n workflow: form submission to AI lead scoring, HubSpot contact/deal creation and Slack alerts.", "n8n \u00b7 HubSpot \u00b7 Slack", "hubspot-lead-qualification"],
     ["automation", "GoHighLevel Lead Generation", "Lead-generation automation built around GoHighLevel CRM.", "GoHighLevel \u00b7 Automation", "ghl-lead-generation"],
@@ -17,9 +17,9 @@
     ["automation", "Lead Recovery Automation", "Automation that re-engages and recovers unconverted leads.", "Lead Automation", "lead-recovery-automation"],
     ["automation", "Web Data Extraction to Sheets", "Extracts web data and organises it into spreadsheets.", "Data Extraction \u00b7 Sheets", "web-data-extraction-sheets"],
     ["automation", "Research Alert Lead Scoring", "Research alerts combined with automated lead scoring.", "Research \u00b7 Lead Scoring", "research-alert-lead-scoring"],
-    ["web", "ProToolsHub", "Free browser-based toolkit with 17 tools for students, developers and creators; no signup, runs client-side.", "HTML \u00b7 CSS \u00b7 JavaScript", "Protools-hub-"],
-    ["web", "WorkBee", "Freelance marketplace web project.", "JavaScript \u00b7 Firebase", "WorkBee"],
-    ["web", "Faizan Ahsan Portfolio", "This portfolio website: AI automation and AI agent developer profile, projects and CV.", "HTML \u00b7 CSS \u00b7 JavaScript", "faizan-portfolio"]
+    ["automation", "ProToolsHub", "Free browser-based toolkit with 17 tools for students, developers and creators; no signup, runs client-side.", "HTML \u00b7 CSS \u00b7 JavaScript", "Protools-hub-"],
+    ["automation", "WorkBee", "Freelance marketplace web project.", "JavaScript \u00b7 Firebase", "WorkBee"],
+    ["automation", "Faizan Ahsan Portfolio", "This portfolio website: AI automation and AI agent developer profile, projects and CV.", "HTML \u00b7 CSS \u00b7 JavaScript", "faizan-portfolio"]
   ];
   function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
   function render() {
