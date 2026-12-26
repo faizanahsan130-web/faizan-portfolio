@@ -47,7 +47,7 @@
       });
       card.addEventListener("mouseleave", function () { card.style.transform = ""; });
     });
-    document.querySelectorAll('a[data-social="whatsapp"]').forEach(function (a) { a.remove(); });
+    document.querySelectorAll('a[data-social="whatsapp"]').forEach(function (a) { a.remove(); });     document.querySelectorAll('[data-filter]').forEach(function (btn) {       if (btn.getAttribute('data-filter') === 'all') btn.innerHTML = 'All projects <span>18</span>';       btn.addEventListener('click', function () {         var f = btn.getAttribute('data-filter');         document.querySelectorAll('.project-card').forEach(function (c) {           c.style.display = (f === 'all' || c.getAttribute('data-category') === f) ? '' : 'none';         });       });     });     document.querySelectorAll('p').forEach(function (p) {       if (p.textContent.indexOf('Add your latest PDF CV') > -1) p.textContent = 'Download my CV for a full summary of my AI automation and agent development experience.';     });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();
