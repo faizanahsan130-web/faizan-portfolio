@@ -41,3 +41,12 @@ section{position:relative}
 .v3-footer-line span{display:block;margin-top:.35rem;color:#a5b4fc}
 @media(max-width:700px){.v3-orb1{width:90px;height:90px}.v3-orb2{width:70px;height:70px}.v3-final-card{padding:2.2rem 1.2rem}}
 @media(prefers-reduced-motion:reduce){.v3-orb{animation:none}}
+/* Ayesha chatbot avatar */
+.chat-fab{width:72px!important;height:72px!important;border-radius:50%!important;padding:3px!important;background:conic-gradient(from 0deg,#22d3ee,#a78bfa,#f472b6,#22d3ee)!important;box-shadow:0 0 28px rgba(34,211,238,.65),0 14px 35px rgba(0,0,0,.5)!important;overflow:visible!important;animation:v3bob 4s ease-in-out infinite}
+.chat-fab svg{display:none!important}
+.chat-fab:before{content:"";display:block;width:100%;height:100%;border-radius:50%;background:url("assets/ayesha-avatar.svg") center/cover no-repeat;border:3px solid #081226;box-sizing:border-box}
+.chat-fab:hover{transform:translateY(-4px) scale(1.05)}
+.chat-avatar{width:52px!important;height:52px!important;border-radius:50%!important;overflow:hidden!important;padding:2px;background:conic-gradient(from 0deg,#22d3ee,#a78bfa,#f472b6,#22d3ee);box-shadow:0 0 18px rgba(167,139,250,.65);flex:0 0 auto}
+.chat-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;border:2px solid #081226;box-sizing:border-box}
+.chat-panel{border:1px solid rgba(103,232,249,.45)!important;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 45px rgba(99,102,241,.35)!important}
+@media(prefers-reduced-motion:reduce){.chat-fab{animation:none}}
